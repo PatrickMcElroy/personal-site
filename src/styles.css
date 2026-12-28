@@ -595,14 +595,20 @@ h3 {
 
 /* Reading list */
 
-.reading-list-sort {
+.reading-list-sort,
+.reading-list-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 0.25rem 1.1rem;
+}
+
+.reading-list-sort {
   margin-top: 0.4rem;
 }
 
-.reading-list-sort button {
+.reading-list-sort button,
+.reading-list-actions > * {
   padding: 0.2rem 0;
   border: 0;
   background: none;
@@ -615,8 +621,24 @@ h3 {
 }
 
 .reading-list-sort button:hover,
-.reading-list-sort button[aria-pressed="true"] {
+.reading-list-sort button[aria-pressed="true"],
+.reading-list-actions > :hover,
+.reading-list-actions > [aria-expanded="true"] {
   color: var(--ink);
+}
+
+/* Points right while the notes are closed, and down once they are open. */
+.reading-list-actions > button::before {
+  content: "";
+  display: inline-block;
+  margin-right: 0.45em;
+  border: solid transparent;
+  border-width: 0.28em 0 0.28em 0.42em;
+  border-left-color: currentColor;
+}
+
+.reading-list-actions > button[aria-expanded="true"]::before {
+  transform: rotate(90deg);
 }
 
 .reading-list-sort button[aria-pressed="true"] {
@@ -668,6 +690,10 @@ h3 {
   line-height: 1.5;
   color: var(--ink-soft);
   overflow-wrap: anywhere;
+}
+
+.reading-list-body[hidden] {
+  display: none;
 }
 
 .reading-list-body > *,

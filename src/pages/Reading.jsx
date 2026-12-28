@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import Masthead from "../Masthead";
 import { useTitle } from "../router";
 import { SITE } from "../data";
@@ -10,6 +10,53 @@ const READING_LIST_URL = "/reading-list.md";
 // Siteread makes this HTML from a short list of tags, with all text escaped.
 const openLinksInNewTab = (html) =>
   html.replaceAll("<a href=", '<a target="_blank" rel="noreferrer" href=');
+
+const escape = (text) =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+// What I say about the piece as a whole comes first; the notes start at the first highlight's quote.
+const split = ({ content_html: html, _siteread: { highlights = [] } }) => {
+  const start = highlights.length ? html.indexOf(`<blockquote><p>${escape(highlights[0].quote)}`) : -1;
+  return start < 0 ? { take: html, notes: "" } : { take: html.slice(0, start), notes: html.slice(start) };
+};
+
+const count = (number, noun) => `${number} ${noun}${number === 1 ? "" : "s"}`;
+
+const notesLabel = (highlights) => {
+  const notes = highlights.filter(({ note }) => note).length;
+  return notes ? count(notes, "note") : count(highlights.length, "highlight");
+};
+
+// Siteread is a Mac app. An iPad calls itself a Mac too, but has a touch screen.
+const IS_MAC = /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2;
+
+// Opens the piece in Siteread, which gets the notes to show on it from /reading.json. A document of
+// Patrick's own (its id starts with "siteread:") may not be the same text as what its link opens.
+const sitereadLink = ({ id, external_url: url }) =>
+  IS_MAC && url && !id.startsWith("siteread:")
+    ? `siteread://open?url=${encodeURIComponent(url)}&notes=${encodeURIComponent(`${window.location.origin}/reading.json`)}`
+    : null;
+
+const Body = ({ html, ...props }) => (
+  <div className="reading-list-body" dangerouslySetInnerHTML={{ __html: openLinksInNewTab(html) }} {...props} />
+);
+
+function Notes({ item, html }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const link = sitereadLink(item);
+  return (
+    <>
+      <div className="reading-list-actions">
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+          {notesLabel(item._siteread.highlights)}
+        </button>
+        {link && <a href={link}>Open in Siteread</a>}
+      </div>
+      <Body id={id} hidden={!open} html={html} />
+    </>
+  );
+}
 
 // "2025-12-29", or "2024-10" for a piece that only gives its month.
 const formatDay = (day) =>
@@ -65,6 +112,7 @@ export default function Reading() {
         <ol className="reading-list">
           {sorted(feed.items, SORTS[sort]).map((item) => {
             const { also = [], site } = item._siteread;
+            const { take, notes } = split(item);
             const date = day?.(item);
             const from = [item.authors?.[0]?.name, site, date && `${note(item)} ${formatDay(date)}`]
               .filter(Boolean)
@@ -84,10 +132,8 @@ export default function Reading() {
                   )}
                 </div>
                 {from && <div className="entry-meta">{from}</div>}
-                <div
-                  className="reading-list-body"
-                  dangerouslySetInnerHTML={{ __html: openLinksInNewTab(item.content_html) }}
-                />
+                {take && <Body html={take} />}
+                {notes && <Notes item={item} html={notes} />}
               </li>
             );
           })}
