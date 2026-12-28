@@ -628,16 +628,61 @@ h3 {
   text-decoration-color: currentColor;
 }
 
-.reading-list-entry p {
-  margin: 0;
+.reading-list-body {
+  display: grid;
+  gap: 0.6rem;
   font-size: 1.05rem;
   line-height: 1.5;
   color: var(--ink-soft);
+  overflow-wrap: anywhere;
 }
 
-.reading-list-entry p a {
+.reading-list-body > *,
+.reading-list-body p {
+  min-width: 0;
+  margin: 0;
+}
+
+.reading-list-body a {
   text-decoration: underline;
   text-underline-offset: 0.18em;
+}
+
+/* A highlight from the piece; the note on it follows. */
+.reading-list-body > blockquote {
+  margin-top: 0.4rem;
+  padding-left: 1.1em;
+  border-left: 2px solid var(--rule-strong);
+  color: var(--ink);
+}
+
+.reading-list-body > blockquote a {
+  text-decoration: none;
+  color: var(--ink-faint);
+}
+
+.reading-list-body ul,
+.reading-list-body ol {
+  padding-left: 1.3em;
+}
+
+.reading-list-body small {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--ink-faint);
+}
+
+.reading-list-body figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.reading-list-body figcaption {
+  margin-top: 0.35rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--ink-faint);
 }
 
 /* Fixed-height home on desktop */
