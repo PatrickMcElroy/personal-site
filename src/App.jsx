@@ -3,6 +3,7 @@ import Post from "./pages/Post";
 import Reading from "./pages/Reading";
 import ResearchIdeas from "./pages/ResearchIdeas";
 import Writing from "./pages/Writing";
+import { SHOW_RESEARCH_IDEAS } from "./data";
 import { usePath } from "./router";
 import { findPost } from "./writing";
 
@@ -11,7 +12,7 @@ export default function App() {
 
   if (path === "/reading") return <Reading />;
   if (path === "/writing") return <Writing />;
-  if (path === "/research") return <ResearchIdeas />;
+  if (SHOW_RESEARCH_IDEAS && path === "/research") return <ResearchIdeas />;
 
   const postMatch = path.match(/^\/writing\/([^/]+)$/);
   if (postMatch) {

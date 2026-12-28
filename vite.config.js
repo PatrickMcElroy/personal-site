@@ -2,12 +2,19 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { SHOW_RESEARCH_IDEAS } from "./src/data.js";
 import posts from "./src/writing/posts.json" with { type: "json" };
 
 // Emit an index.html for every client-side route so static hosts serve
 // /writing/<slug>, /reading and /research directly without rewrite rules.
 function staticRoutes() {
-  const routes = ["/reading", "/research", "/writing", ...posts.map((post) => `/writing/${post.slug}`)];
+  const shown = posts.filter((post) => SHOW_RESEARCH_IDEAS || post.kind !== "research-idea");
+  const routes = [
+    "/reading",
+    ...(SHOW_RESEARCH_IDEAS ? ["/research"] : []),
+    "/writing",
+    ...shown.map((post) => `/writing/${post.slug}`),
+  ];
   let outDir = "dist";
   return {
     name: "static-routes",

@@ -28,12 +28,15 @@ export const COMPANY = {
   domain: "pmcassistant.com",
 };
 
+// Set to true to bring back the /research page, its nav link and the research idea posts.
+export const SHOW_RESEARCH_IDEAS = false;
+
 export const NAV_LINKS = [
   { label: "LinkedIn", href: SITE.linkedin, external: true },
   { label: "Substack", href: SITE.substack, external: true },
   { label: "Resume", href: SITE.resume, external: true },
   { label: "Reading list", href: "/reading" },
-  { label: "Research ideas", href: "/research" },
+  ...(SHOW_RESEARCH_IDEAS ? [{ label: "Research ideas", href: "/research" }] : []),
   { label: "Book a call", href: SITE.calendly, external: true },
   { label: "Email", href: `mailto:${SITE.email}` },
 ];

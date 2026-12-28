@@ -1,11 +1,14 @@
+import { SHOW_RESEARCH_IDEAS } from "../data";
 import posts from "./posts.json";
 
 const bodies = import.meta.glob("./*.html", { query: "?raw", import: "default", eager: true });
 
-export const POSTS = posts.map((post) => ({
-  ...post,
-  html: bodies[`./${post.slug}.html`] ?? "",
-}));
+export const POSTS = posts
+  .filter((post) => SHOW_RESEARCH_IDEAS || post.kind !== "research-idea")
+  .map((post) => ({
+    ...post,
+    html: bodies[`./${post.slug}.html`] ?? "",
+  }));
 
 export const PUBLISHED = POSTS.filter((post) => !post.draft);
 
