@@ -1,11 +1,12 @@
 import { useId, useState } from "react";
 import Masthead from "../Masthead";
-import { useTitle } from "../router";
+import { navigate, useTitle } from "../router";
 import { SITE } from "../data";
 // Written by Siteread (File ▸ Publish…). A JSON Feed, also served at /reading.json.
 import feed from "../reading/reading.json";
+import { listsOf } from "../reading/lists";
 
-const READING_LIST_URL = "/reading-list.md";
+const LISTS = listsOf(feed);
 
 // Siteread makes this HTML from a short list of tags, with all text escaped.
 const openLinksInNewTab = (html) =>
@@ -81,8 +82,11 @@ const SORTS = {
 const sorted = (items, { day }) =>
   day ? [...items].sort((a, b) => (day(b) ?? "").localeCompare(day(a) ?? "")) : items;
 
-export default function Reading() {
-  useTitle(`Reading list · ${SITE.name}`);
+export default function Reading({ slug }) {
+  const list = LISTS.find((each) => each.slug === slug);
+  const title = list?.name ?? "Reading list";
+  const subtitle = list ? list.intro : feed.description;
+  useTitle(`${title} · ${SITE.name}`);
   const [sort, setSort] = useState("ranking");
   const { day, note } = SORTS[sort];
 
@@ -92,10 +96,25 @@ export default function Reading() {
       <article className="post">
         <header className="post-head">
           <div className="entry-meta">
-            <span>Reading</span>
+            <span>{list ? "Reading list" : "Reading"}</span>
           </div>
-          <h1 className="post-title">Reading list</h1>
-          <p className="post-subtitle">{feed.description}</p>
+          <h1 className="post-title">{title}</h1>
+          {subtitle && <p className="post-subtitle">{subtitle}</p>}
+          {LISTS.length > 0 && (
+            <select
+              className="reading-list-choice"
+              aria-label="List"
+              value={list?.path ?? "/reading"}
+              onChange={(event) => navigate(event.target.value)}
+            >
+              <option value="/reading">All</option>
+              {LISTS.map(({ path, name }) => (
+                <option key={path} value={path}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          )}
           <div className="reading-list-sort" role="group" aria-label="Sort by">
             {Object.entries(SORTS).map(([key, { label }]) => (
               <button key={key} type="button" aria-pressed={key === sort} onClick={() => setSort(key)}>
@@ -105,7 +124,7 @@ export default function Reading() {
           </div>
         </header>
         <ol className="reading-list">
-          {sorted(feed.items, SORTS[sort]).map((item) => {
+          {sorted(list?.items ?? feed.items, SORTS[sort]).map((item) => {
             const { also = [], site } = item._siteread;
             const { take, notes } = split(item);
             const date = day?.(item);
@@ -135,7 +154,10 @@ export default function Reading() {
         </ol>
         <footer className="post-foot">
           <p>
-            <a href={READING_LIST_URL} download="patrick-mcelroy-reading-list.md">
+            <a
+              href={list ? `${list.path}.md` : "/reading-list.md"}
+              download={`patrick-mcelroy-${list?.slug ?? "reading-list"}.md`}
+            >
               Download as markdown
             </a>
           </p>

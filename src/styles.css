@@ -595,6 +595,25 @@ h3 {
 
 /* Reading list */
 
+.reading-list-choice {
+  justify-self: start;
+  max-width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.35rem 2rem 0.35rem 0.7rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%2355524c' stroke-width='1.4'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 0.75rem center / 0.6rem;
+  field-sizing: content;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
 .reading-list-sort,
 .reading-list-actions {
   display: flex;

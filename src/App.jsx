@@ -10,7 +10,9 @@ import { findPost } from "./writing";
 export default function App() {
   const path = usePath();
 
-  if (path === "/reading") return <Reading />;
+  // One component for all of the lists, so switching keeps the sort. A list that is gone shows everything.
+  const readingMatch = path.match(/^\/reading(?:\/([^/]+))?$/);
+  if (readingMatch) return <Reading slug={readingMatch[1]} />;
   if (path === "/writing") return <Writing />;
   if (SHOW_RESEARCH_IDEAS && path === "/research") return <ResearchIdeas />;
 
