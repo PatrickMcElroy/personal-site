@@ -72,11 +72,16 @@ export default function Reading() {
             return (
               <li key={item.id} className="reading-list-entry">
                 <div className="reading-list-titles">
-                  {[{ title: item.title, url: item.external_url }, ...also].map((link) => (
-                    <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
-                      {link.title}
-                    </a>
-                  ))}
+                  {[{ title: item.title, url: item.external_url }, ...also].map((link) =>
+                    // A PDF of Patrick's own may have nowhere to link to.
+                    link.url ? (
+                      <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
+                        {link.title}
+                      </a>
+                    ) : (
+                      <span key={link.title}>{link.title}</span>
+                    ),
+                  )}
                 </div>
                 {from && <div className="entry-meta">{from}</div>}
                 <div

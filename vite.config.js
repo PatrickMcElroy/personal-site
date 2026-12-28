@@ -39,7 +39,7 @@ function readingListFiles() {
   const feed = () => readFileSync("src/reading/reading.json", "utf8");
   const markdown = () => {
     const { description, items } = JSON.parse(feed());
-    const link = ({ title, url }) => `[${title}](${url})`;
+    const link = ({ title, url }) => (url ? `[${title}](${url})` : title);
     const entries = items.map((item) => {
       const { take, also = [], highlights = [] } = item._siteread;
       return [

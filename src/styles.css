@@ -642,11 +642,15 @@ h3 {
   gap: 0.15rem;
 }
 
-.reading-list-titles a {
+.reading-list-titles a,
+.reading-list-titles span {
   font-family: var(--sans);
   font-weight: 500;
   font-size: 1.15rem;
   line-height: 1.25;
+}
+
+.reading-list-titles a {
   text-decoration: underline;
   text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
