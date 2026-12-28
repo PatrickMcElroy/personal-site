@@ -27,16 +27,6 @@ const notesLabel = (highlights) => {
   return notes ? count(notes, "note") : count(highlights.length, "highlight");
 };
 
-// Siteread is a Mac app. An iPad calls itself a Mac too, but has a touch screen.
-const IS_MAC = /Mac/.test(navigator.platform) && navigator.maxTouchPoints < 2;
-
-// Opens the piece in Siteread, which gets the notes to show on it from /reading.json. A document of
-// Patrick's own (its id starts with "siteread:") may not be the same text as what its link opens.
-const sitereadLink = ({ id, external_url: url }) =>
-  IS_MAC && url && !id.startsWith("siteread:")
-    ? `siteread://open?url=${encodeURIComponent(url)}&notes=${encodeURIComponent(`${window.location.origin}/reading.json`)}`
-    : null;
-
 const Body = ({ html, ...props }) => (
   <div className="reading-list-body" dangerouslySetInnerHTML={{ __html: openLinksInNewTab(html) }} {...props} />
 );
@@ -44,14 +34,19 @@ const Body = ({ html, ...props }) => (
 function Notes({ item, html }) {
   const [open, setOpen] = useState(false);
   const id = useId();
-  const link = sitereadLink(item);
+  // The whole piece with the notes in it, for the few that can be copied here: "with-notes/….html".
+  const { copy, highlights } = item._siteread;
   return (
     <>
       <div className="reading-list-actions">
         <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-          {notesLabel(item._siteread.highlights)}
+          {notesLabel(highlights)}
         </button>
-        {link && <a href={link}>Open in Siteread</a>}
+        {copy && (
+          <a href={`/${copy}`} target="_blank" rel="noreferrer">
+            Read with my notes
+          </a>
+        )}
       </div>
       <Body id={id} hidden={!open} html={html} />
     </>
