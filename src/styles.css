@@ -595,6 +595,35 @@ h3 {
 
 /* Reading list */
 
+.reading-list-sort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin-top: 0.4rem;
+}
+
+.reading-list-sort button {
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+.reading-list-sort button:hover,
+.reading-list-sort button[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.reading-list-sort button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+}
+
 .reading-list {
   margin: 0;
   padding: 0;
